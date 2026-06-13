@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mascotas</title>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
+    <link rel="stylesheet" href="/plugins/datatables-buttons/css/buttons.bootstrap4.min.css">
+    <link rel="stylesheet" href="/dist/css/adminlte.min.css">
+
+    <style>
+        
+        .btn-accion {
+            width: 38px;
+            height: 34px;
+            border-radius: 4px;
+            margin: 0 4px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #tablaMascotas thead th {
+            background-color: #f2f2f2;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        body {
+            background-color: #f4f6f9;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container mt-5">
+        
+        <div class="row mb-3">
+            <div class="col-12">
+                <h1 style="font-weight: 400; color: #333;">Mantenimiento de Mascotas</h1>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="card-title text-secondary" style="font-weight: 600; margin: 0;">Listado de Mascotas</h3>
+                        <button type="button" class="btn btn-success ml-auto" data-toggle="modal" data-target="#modal-add" style="background-color: #6cbf59; border: none;">
+                            Nueva
+                        </button>
+                    </div>
+                    
+                    <div class="card-body">
+                        <table id="tablaMascotas" class="table table-bordered table-hover w-100">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th class="text-center">Edad</th>
+                                    <th class="text-center" style="width: 20%;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modal-add">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title">Agregar Mascota</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="form-add">
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="nombre">Nombre</label>
+                                    <input type="text" class="form-control" id="nombre" placeholder="Ingrese el nombre de la mascota">
+                                </div>
+                                <div class="form-group">
+                                    <label for="edad">Edad:</label>
+                                    <input type="number" class="form-control" id="edad" placeholder="Ingrese la edad de la mascota">
+                                </div>
+                                <div class="form-group">
+                                    <label for="raza">Raza</label>
+                                    <select class="custom-select form-control-border" id="raza">
+                                        <option value="Gran Perro">Gran Perro</option>
+                                        <option value="Perro Mediano">Perro Mediano</option>
+                                        <option value="Perro Pequeño">Perro Pequeño</option>
+                                        <option value="Gato">Gato</option>
+                                        <option value="Otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="observaciones">Observaciones</label>
+                                    <textarea class="form-control" id="observaciones" rows="3" placeholder="Ingrese las observaciones: cuidados, alimentación, etc"></textarea>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-success" onclick="guardarMascota();">Agregar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modal-update">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content" style="border-top: 3px solid #007bff;">
+                    <div class="modal-header">
+                        <h4 class="modal-title">Actualizar Mascota</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="form-update">
+                            <div class="card-body">
+                                <input type="hidden" id="id-update">
+                                <div class="form-group">
+                                    <label for="nombre-update">Nombre</label>
+                                    <input type="text" class="form-control" id="nombre-update" placeholder="Ingrese el nombre de la mascota">
+                                </div>
+                                <div class="form-group">
+                                    <label for="edad-update">Edad:</label>
+                                    <input type="number" class="form-control" id="edad-update" placeholder="Ingrese la edad de la mascota">
+                                </div>
+                                <div class="form-group">
+                                    <label for="raza-update">Raza</label>
+                                    <select class="custom-select form-control-border" id="raza-update">
+                                        <option value="Gran Perro">Gran Perro</option>
+                                        <option value="Perro Mediano">Perro Mediano</option>
+                                        <option value="Perro Pequeño">Perro Pequeño</option>
+                                        <option value="Gato">Gato</option>
+                                        <option value="Otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="observaciones-update">Observaciones</label>
+                                    <textarea class="form-control" id="observaciones-update" rows="3" placeholder="Ingrese las observaciones: cuidados, alimentación, etc"></textarea>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" onclick="actualizarMascota();">Actualizar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modal-delete">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title">Eliminar mascota</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="id-delete">
+                        <p id="texto-confirmacion-eliminar">¿Esta seguro de eliminar la mascota?</p>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-danger" onclick="confirmarEliminar();">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div> <script src="/plugins/jquery/jquery.min.js"></script>
+    <script src="/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/plugins/datatables/jquery.dataTables.min.js"></script>
+    <script src="/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+    <script src="/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+    <script src="/plugins/datatables-responsive/js/responsive.bootstrap4.min.js"></script>
+    <script src="/plugins/datatables-buttons/js/dataTables.buttons.min.js"></script>
+    <script src="/plugins/datatables-buttons/js/buttons.bootstrap4.min.js"></script>
+    <script src="/plugins/jszip/jszip.min.js"></script>
+    <script src="/plugins/pdfmake/pdfmake.min.js"></script>
+    <script src="/plugins/pdfmake/vfs_fonts.js"></script>
+    <script src="/plugins/datatables-buttons/js/buttons.html5.min.js"></script>
+    <script src="/plugins/datatables-buttons/js/buttons.print.min.js"></script>
+    <script src="/plugins/datatables-buttons/js/buttons.colVis.min.js"></script>
+    <script src="/dist/js/adminlte.min.js"></script>
+
+    <script>
+        const TABLA_ID = '#tablaMascotas'; 
+        const API_URL = '/api/mascotas'; 
+        let tablaMascotas;
+
+        $(document).ready(function() {
+            listarMascotas();
+        });
+
+        function listarMascotas() {
+            $.ajax({
+                method: 'GET',
+                url: API_URL, 
+                dataType: 'json',
+                success: function(response) {
+                    if ($.fn.DataTable.isDataTable(TABLA_ID)) {
+                        $(TABLA_ID).DataTable().destroy();
+                    }
+
+                    let filas = '';
+                    $.each(response, function(index, mascota) {
+                        let obsEscapado = mascota.observaciones ? mascota.observaciones.replace(/'/g, "\\'") : '';
+                        let nombreEscapado = mascota.nombre ? mascota.nombre.replace(/'/g, "\\'") : '';
+
+                        filas += `
+                            <tr id="renglon_${mascota.id}">
+                                <td>${mascota.nombre}</td>
+                                <td class="text-center">${mascota.edad}</td>
+                                <td class="text-center">
+                                    <button class="btn btn-primary btn-accion" onclick="abrirModalActualizar(${mascota.id}, '${nombreEscapado}', ${mascota.edad}, '${mascota.raza}', '${obsEscapado}')">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </button>
+                                    <button class="btn btn-danger btn-accion" onclick="abrirModalEliminar(${mascota.id}, '${nombreEscapado}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    $(TABLA_ID + ' tbody').html(filas);
+
+                    tablaMascotas = $(TABLA_ID).DataTable({
+                        "responsive": true, 
+                        "lengthChange": false, 
+                        "autoWidth": false,
+                        "pagingType": "simple_numbers", 
+                        "buttons": ["copy", "csv", "excel"]
+                    });
+                    
+                    tablaMascotas.buttons().container().appendTo(TABLA_ID + '_wrapper .col-md-6:eq(0)');
+                },
+                error: function(error) {
+                    console.error("Error al cargar mascotas:", error);
+                }
+            });
+        }
+
+        function guardarMascota() {
+            let data = {
+                nombre: $('#nombre').val(),
+                edad: $('#edad').val(),
+                raza: $('#raza').val(),
+                observaciones: $('#observaciones').val()
+            };
+
+            $.ajax({
+                method: 'POST',
+                url: API_URL,
+                data: JSON.stringify(data),
+                contentType: 'application/json',
+                success: function(mascota) {
+                    $('#modal-add').modal('hide');
+                    document.getElementById("form-add").reset();
+                    listarMascotas(); 
+                },
+                error: function(error) {
+                    alert("Error al agregar la mascota.");
+                }
+            });
+        }
+
+        function abrirModalActualizar(id, nombre, edad, raza, observaciones) {
+            $('#id-update').val(id);
+            $('#nombre-update').val(nombre);
+            $('#edad-update').val(edad);
+            $('#raza-update').val(raza);
+            $('#observaciones-update').val(observaciones);
+            $('#modal-update').modal('show');
+        }
+
+        function actualizarMascota() {
+            let id = $('#id-update').val();
+            let nombreMascota = $('#nombre-update').val();
+            let edadMascota = $('#edad-update').val();
+
+            let data = {
+                nombre: nombreMascota,
+                edad: edadMascota,
+                raza: $('#raza-update').val(),
+                observaciones: $('#observaciones-update').val()
+            };
+
+            $.ajax({
+                method: 'PUT',
+                url: `${API_URL}/${id}`,
+                data: JSON.stringify(data),
+                contentType: 'application/json',
+                success: function(response) {
+                    let tabla = new DataTable(TABLA_ID);
+                    var datos = tabla.row("#renglon_" + id).data();
+                    
+                    if(datos){
+                        datos[0] = nombreMascota; 
+                        datos[1] = edadMascota;   
+                        tabla.row("#renglon_" + id).data(datos).draw();
+                    } else {
+                        listarMascotas(); 
+                    }
+
+                    $('#modal-update').modal('hide');
+                },
+                error: function(error) {
+                    alert("Error al actualizar los datos.");
+                }
+            });
+        }
+
+        function abrirModalEliminar(id, nombre) {
+            $('#id-delete').val(id);
+            $('#texto-confirmacion-eliminar').text(`¿Esta seguro de eliminar la mascota ${nombre}?`);
+            $('#modal-delete').modal('show');
+        }
+
+        function confirmarEliminar() {
+            let id = $('#id-delete').val();
+
+            $.ajax({
+                method: 'DELETE',
+                url: `${API_URL}/${id}`,
+                success: function(response) {
+                    let tabla = new DataTable(TABLA_ID);
+                    tabla.row('#renglon_' + id).remove().draw();
+                    $('#modal-delete').modal('hide');
+                },
+                error: function(error) {
+                    alert("Error al intentar eliminar la mascota.");
+                }
+            });
+        }
+    </script>
+</body>
+</html>
